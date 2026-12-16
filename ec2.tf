@@ -11,8 +11,39 @@ resource "aws_instance" "backend" {
 
   user_data = <<-EOF
     #!/bin/bash
+    set -e
+
     dnf update -y
-    dnf install -y python3 git
+    dnf install -y python3 python3-pip git
+
+    cd /opt
+
+    git clone https://github.com/Help-How-Do-I-Code/CloudAppProject12345678910-backend.git deskflow
+
+    cd /opt/deskflow
+
+    python3 -m venv venv
+    ./venv/bin/pip install -r requirements.txt
+
+    python init_db.py
+
+    cat > /etc/systemd/system/deskflow.service <<'SERVICE'
+    [Unit]
+    Description=DeskFlow Flask API
+    After=network.target
+
+    [Service]
+    WorkingDirectory=/opt/deskflow
+    ExecStart=/opt/deskflow/venv/bin/gunicorn --workers 2 --bind 0.0.0.0:5000 run:app
+    Restart=always
+
+    [Install]
+    WantedBy=multi-user.target
+    SERVICE
+
+    systemctl daemon-reload
+    systemctl enable deskflow
+    systemctl start deskflow
   EOF
 
   tags = {
