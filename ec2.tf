@@ -25,7 +25,7 @@ resource "aws_instance" "backend" {
     python3 -m venv venv
     ./venv/bin/pip install -r requirements.txt
 
-    python3 init_db.py
+    ./venv/bin/python init_db.py init_db.py
 
     cat > /etc/systemd/system/deskflow.service <<'SERVICE'
     [Unit]
